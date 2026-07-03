@@ -1,5 +1,8 @@
 [package]
-name = "screeps-starter-rust"
+name = "kung-fu-screeps"
+description = "Blazingly fast screeps bot"
+repository = "https://github.com/jakewaldrip/kung-fu-screeps"
+license = "MIT"
 version = "0.0.0"
 authors = []
 edition = "2021"
@@ -17,6 +20,8 @@ screeps-game-api = "0.23"
 #screeps-game-api = { path = "../screeps-game-api" }
 wasm-bindgen = "0.2"
 web-sys = { version = "0.3", features = ["console"] }
+serde = "1.0.219"
+serde-wasm-bindgen = "0.6.5"
 
 [dev-dependencies]
 wasm-bindgen-test = "0.3"
@@ -31,7 +36,9 @@ lto = true
 # -O4 - optimize aggressively for performance
 # -Oz - optimize aggressively for code size
 # -g - leave debug info in place, allowing for more descriptive stack traces on panic
-wasm-opt = ["-O4"]
+# --signext-lowering - removes opcodes that the screeps servers can't load (see
+# https://github.com/rustyscreeps/screeps-game-api/issues/391)
+wasm-opt = ["-O4", "--signext-lowering"]
 
 [features]
 default = []

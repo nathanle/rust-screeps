@@ -10,8 +10,8 @@ const copy = require('rollup-plugin-copy');
 const { nodeResolve } = require('@rollup/plugin-node-resolve');
 const terser = require('@rollup/plugin-terser');
 
-const { ScreepsHttpClient } = require('screeps-api');
-const yaml = require('yaml');
+const { ScreepsAPI } = require('screeps-api');
+const yaml = require('yamljs');
 const argv = require('yargs')
   .option('server', {
     describe: 'server to connect to; must be defined in .screeps.yaml servers section',
@@ -75,7 +75,6 @@ async function output_clean() {
 
 // invoke wasm-pack, compiling the wasm module into the pkg directory
 function run_wasm_pack(extra_options) {
-  console.log("running wasm-pack...");
   let args = ['build', '--target', 'web', '--release', '.', ...extra_options];
   return spawnSync('wasm-pack', args, { stdio: 'inherit' })
 }
@@ -91,7 +90,7 @@ async function run_rollup(use_terser) {
         babelHelpers: 'bundled',
         presets: ['@babel/preset-env'],
         targets: {
-          "node": 24,
+          "node": 12,
         },
       }),
       copy({
@@ -146,11 +145,8 @@ async function upload(code, server, branch, dryrun) {
     console.log(`Not uploading due to --dryrun; would use ${usage_string}`);
   } else {
     console.log(`Uploading to branch ${branch}; using ${usage_string}`);
-    const api = await ScreepsHttpClient.fromConfig(server);
-    const response = await api.userCodeSet({
-      branch: branch,
-      modules: code.modules
-    });
+    const api = await ScreepsAPI.fromConfig(server);
+    const response = await api.code.set(branch, code.modules);
     console.log(JSON.stringify(response));
   }
 }
@@ -161,7 +157,7 @@ async function run() {
     return
   }
   await output_clean();
-  const build_result = await run_wasm_pack(config.extra_options);
+  const build_result = run_wasm_pack(config.extra_options);
   if (build_result.status !== 0) {
     return
   }
